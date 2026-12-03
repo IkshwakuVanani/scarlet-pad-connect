@@ -32,7 +32,7 @@ _These are cropped interface captures. Planner values are examples; they are not
 - **An on-campus planner:** a private checklist, group worksheet, selection appointment and text export.
 - **Rutgers email membership:** passwordless sign-in and server-enforced membership at `rutgers.edu` and `scarletmail.rutgers.edu`.
 
-I keep member homes and profiles behind sign-in. The live app does not fill an empty community with fictional listings. For local design work, running without Supabase configuration opens an explicitly labeled sample board.
+I keep member homes and profiles behind sign-in. The live app does not fill an empty community with fictional listings. The [interactive sample board](https://scarlet-pad-connect.vercel.app/demo) uses fictional homes and roommate profiles. Its shortlist and planner save on the current device. Local development without Supabase configuration uses the same sample data.
 
 ## How I built it
 
