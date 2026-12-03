@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { useCommunity } from "./hooks/useCommunity";
-import { supabase } from "./lib/backend";
+import { sampleRoute, supabase } from "./lib/backend";
 import {
   campuses,
   filterHomes,
@@ -64,6 +64,7 @@ import { Inbox, Resources, Roommates } from "./components/CommunityPages";
 import Planner from "./components/Planner";
 import GuestLanding from "./components/GuestLanding";
 const HomeMap = lazy(() => import("./components/HomeMap"));
+const searchStorageKey = sampleRoute ? "scarlet-demo-searches" : "scarlet-searches";
 type SearchPreset = { name: string; filters: Filters };
 const navigation = [
   { path: "/", label: "Find a home", icon: House },
@@ -77,7 +78,11 @@ function Workspace() {
   const location = useLocation();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
-  const [auth, setAuth] = useState(false);
+  const [auth, setAuth] = useState(() => !sampleRoute && new URLSearchParams(window.location.search).has("signin"));
+  const showSignIn = () => {
+    if (sampleRoute) window.location.assign("/?signin");
+    else setAuth(true);
+  };
   const [create, setCreate] = useState(false);
   const [profile, setProfile] = useState(false);
   const [detail, setDetail] = useState<Home | null>(null);
@@ -90,7 +95,7 @@ function Workspace() {
   const [presetOpen, setPresetOpen] = useState(false);
   const [presetName, setPresetName] = useState("");
   const [presets, setPresets] = useState<SearchPreset[]>(() =>
-    readLocal("scarlet-searches", []),
+    readLocal(searchStorageKey, []),
   );
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -127,7 +132,7 @@ function Workspace() {
     setFilters((f) => ({ ...f, ...patch }));
   const requireMember = (action: () => void) => {
     if (!c.user) {
-      setAuth(true);
+      showSignIn();
       return;
     }
     action();
@@ -137,7 +142,7 @@ function Workspace() {
       toast.info(
         "Sample profiles and homes are fictional. Sign in to connect with real members.",
       );
-      setAuth(true);
+      showSignIn();
       return;
     }
     setConnect(target);
@@ -180,7 +185,7 @@ function Workspace() {
       ...presets.filter((p) => p.name !== name),
       { name, filters },
     ].slice(-6);
-    if (!storeLocal("scarlet-searches", next)) {
+    if (!storeLocal(searchStorageKey, next)) {
       toast.error("Your browser could not save this search.");
       return;
     }
@@ -305,7 +310,7 @@ function Workspace() {
                 </button>
               </>
             ) : (
-              <button className="sign-in" onClick={() => setAuth(true)}>
+              <button className="sign-in" onClick={showSignIn}>
                 Sign in
                 <ArrowUpRight size={15} />
               </button>
@@ -325,7 +330,7 @@ function Workspace() {
               <span className="live-dot" />
               <strong>You’re exploring the sample board.</strong>
               <span>Fictional homes. Real possibilities.</span>
-              <button onClick={() => setAuth(true)}>
+              <button onClick={showSignIn}>
                 Join the community
                 <ArrowRight size={14} />
               </button>
@@ -335,7 +340,7 @@ function Workspace() {
             <div className="notice">
               <p>
                 Your sign-in link could not be completed or has expired.{" "}
-                <button className="text-button" onClick={() => setAuth(true)}>
+                <button className="text-button" onClick={showSignIn}>
                   Request a fresh link
                 </button>
                 .
@@ -362,7 +367,7 @@ function Workspace() {
               {c.error}
             </Empty>
           ) : !c.user && !c.demo && path !== "/resources" ? (
-            <GuestLanding onSignIn={() => setAuth(true)} />
+            <GuestLanding onSignIn={showSignIn} />
           ) : isHomes ? (
             <>
               {!isSaved ? (
@@ -642,7 +647,7 @@ function Workspace() {
                                 (x) => x.name !== p.name,
                               );
                               setPresets(next);
-                              storeLocal("scarlet-searches", next);
+                              storeLocal(searchStorageKey, next);
                             }}
                           >
                             <X size={12} />
@@ -1064,7 +1069,7 @@ function Workspace() {
 }
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={sampleRoute ? "/demo" : "/"}>
       <Workspace />
       <Toaster position="bottom-right" richColors closeButton />
     </BrowserRouter>

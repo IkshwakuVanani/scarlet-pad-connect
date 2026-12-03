@@ -28,6 +28,7 @@ export default function GuestLanding({ onSignIn }: { onSignIn: () => void }) {
             Join with your Rutgers email
             <ArrowRight size={16} />
           </button>
+          <a className="button" href="/demo">Explore the sample board</a>
           <p className="guest-proof">
             <ShieldCheck size={14} />
             Member-only homes. Connections on your terms.
